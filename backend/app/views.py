@@ -5,10 +5,10 @@ from rest_framework.views import APIView
 from pymongo import MongoClient
 from django.contrib.auth.hashers import make_password, check_password
 
-# Connect to MongoDB
+
 client = MongoClient("mongodb://127.0.0.1:27017/")
-db = client["myapp"]               # your database
-users_collection = db["users"]     # collection for users
+db = client["myapp"]             
+users_collection = db["users"]    
 
 
 # Signup API
@@ -20,11 +20,9 @@ class SignupView(APIView):
         if not username or not password:
             return Response({"error": "Username and password are required"}, status=status.HTTP_400_BAD_REQUEST)
 
-        # check if user already exists
         if users_collection.find_one({"username": username}):
             return Response({"error": "Username already taken"}, status=status.HTTP_400_BAD_REQUEST)
 
-        # hash the password before saving
         hashed_password = make_password(password)
 
         users_collection.insert_one({
